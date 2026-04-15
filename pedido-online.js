@@ -5,7 +5,7 @@ let promessaPedidoConfirmado = new Promise((resolve, reject) => {
 
 
 setTimeout(() => {
-    let sucesso = true; // Simulando o sucesso do processo de pedido
+    let sucesso = false; // Simulando o sucesso do processo de pedido
     console.log("Pedido processado.");
 
     if (sucesso) {
@@ -44,3 +44,7 @@ const promessaResolvida = promessaPedidoConfirmado
         console.log("Pagamento aprovado! Aguardando o envio do pedido...");
     })
  
+    .catch((error) => {
+        console.log({error})
+        console.log("Ocorreu um erro no processo do pedido.");
+    });
