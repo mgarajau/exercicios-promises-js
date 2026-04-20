@@ -1,50 +1,50 @@
 console.log("Iniciando pedido online");
 
-let promessaPedidoConfirmado = new Promise((resolve, reject) => {
+// Removido o 'async' redundante, agora o sucesso é 'true' para o fluxo continuar
+const promessaPedidoConfirmado = () => new Promise((resolve, reject) => {
     console.log("Processando o pedido...");
 
+    setTimeout(() => {
+        let sucesso = true; 
+        console.log("Pedido processado.");
 
-setTimeout(() => {
-    let sucesso = false; // Simulando o sucesso do processo de pedido
-    console.log("Pedido processado.");
-
-    if (sucesso) {
-        console.log("Aguardando pagamento do pedido...");
-        resolve( {confirmation: true, payment: "Aguardando pagamento" } );
-    } else {
-        reject("Erro: Pedido não confirmado.");
-    }
-}, 5000); // Simulando um atraso de 5 segundos
+        if (sucesso) {
+            resolve({ confirmation: true, status: "Aguardando pagamento" });
+        } else {
+            reject("Erro: Pedido não confirmado.");
+        }
+    }, 2000); // Reduzi o tempo para facilitar o teste
 });
 
-let promessaPagamentoRecebido = () => new Promise ((resolve, reject) => {
+const promessaPagamentoRecebido = () => new Promise((resolve, reject) => {
     console.log("Processando o pagamento...");
 
     setTimeout(() => {
-        let pagamentoSucesso = true; // Simulando o sucesso do pagamento
+        let pagamentoSucesso = true;
         if (pagamentoSucesso) {
-            console.log("Pagamento recebido com sucesso!");
-            resolve({ payment: "Recebido" });
+            resolve({ payment: "Recebido", status: "Pronto para envio" });
         } else {
             reject("Erro: Pagamento não recebido. Pedido cancelado.");
         }
-    }, 10000); // Simulando um atraso de 10 segundos
-
+    }, 3000);
 });
 
+// Função principal para rodar o fluxo
+async function executarFluxoPedido() {
+    try {
+        // Passo 1: Confirmar Pedido
+        const pedido = await promessaPedidoConfirmado();
+        console.log("Resultado Pedido:", pedido);
 
-const promessaResolvida = promessaPedidoConfirmado
-    .then((pedido) => {
-        console.log({pedido})
-        return promessaPagamentoRecebido(pedido);
-    })
+        // Passo 2: Processar Pagamento (só acontece se o passo 1 der certo)
+        const pagamento = await promessaPagamentoRecebido();
+        console.log("Resultado Pagamento:", pagamento);
 
-    .then((pagamento) => {
-        console.log({pagamento})
-        console.log("Pagamento aprovado! Aguardando o envio do pedido...");
-    })
- 
-    .catch((error) => {
-        console.log({error})
-        console.log("Ocorreu um erro no processo do pedido.");
-    });
+        console.log("Fluxo finalizado com sucesso!");
+    } catch (erro) {
+        // Captura qualquer reject que acontecer no caminho
+        console.error("ALERTA DE SISTEMA:", erro);
+    }
+}
+
+executarFluxoPedido();
